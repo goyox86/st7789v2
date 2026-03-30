@@ -1,0 +1,23 @@
+[package]
+edition = "2024"
+name = "st7789v2"
+version = "0.1.0"
+description = "A Rust driver for the ST7789V2 TFT-LCD display controller"
+license = "MIT OR Apache-2.0"
+keywords = ["embedded", "driver", "display", "st7789v2", "no_std"]
+categories = ["embedded", "graphics"]
+repository = "https://github.com/goyox86/st7789v2"
+homepage = "https://github.com/goyox86/st7789v2"
+readme = "README.md"
+exclude = ["Cargo.lock", ".gitignore"]
+
+[features]
+default = ["embedded-graphics"]
+embedded-graphics = ["dep:embedded-graphics-core"]
+
+[dependencies]
+embedded-hal = "1.0.0"
+embedded-graphics-core = { version = "0.4.1", optional = true }
+
+[dev-dependencies]
+embedded-graphics = "0.8.2"
