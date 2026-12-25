@@ -13,11 +13,12 @@ exclude = ["Cargo.lock", ".gitignore"]
 
 [features]
 default = ["embedded-graphics"]
-embedded-graphics = ["dep:embedded-graphics-core"]
+embedded-graphics = ["dep:embedded-graphics-core", "dep:embedded-graphics-readback"]
 
 [dependencies]
 embedded-hal = "1.0.0"
 embedded-graphics-core = { version = "0.4.1", optional = true }
+embedded-graphics-readback = { version = "0.1", optional = true }
 
 [dev-dependencies]
 embedded-graphics = "0.8.2"

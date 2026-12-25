@@ -6,6 +6,7 @@
 
 mod buffering;
 mod draw_target;
+mod readback;
 
 pub use buffering::{
     framebuffer_size, Buffered, DoubleBuffered, Framebuffer, Unbuffered,
@@ -40,6 +41,10 @@ pub trait St7789v2Color: PixelColor + Copy {
     /// Encode a single pixel into `out[..BYTES_PER_PIXEL]` in big-endian order.
     fn encode(self, out: &mut [u8]);
 
+    /// Decode a single pixel from `bytes[..BYTES_PER_PIXEL]` — the inverse of
+    /// [`encode`](Self::encode). Used by framebuffer read-back.
+    fn decode(bytes: &[u8]) -> Self;
+
     /// Fill a row slice with a single repeated color.
     fn fill_row(color: Self, row: &mut [u8]) {
         let bpp = Self::BYTES_PER_PIXEL;
@@ -64,6 +69,11 @@ impl St7789v2Color for Rgb565 {
         let raw = RawU16::from(self).into_inner();
         out[0] = (raw >> 8) as u8;
         out[1] = raw as u8;
+    }
+
+    #[inline]
+    fn decode(bytes: &[u8]) -> Self {
+        Rgb565::from(RawU16::new(((bytes[0] as u16) << 8) | bytes[1] as u16))
     }
 
     /// Stores two pixels per aligned 32-bit word rather than a byte at a
@@ -103,6 +113,11 @@ impl St7789v2Color for Rgb888 {
         out[2] = self.b();
     }
 
+    #[inline]
+    fn decode(bytes: &[u8]) -> Self {
+        Rgb888::new(bytes[0], bytes[1], bytes[2])
+    }
+
     fn fill_buf(color: Self, buf: &mut [u8]) {
         let r = color.r();
         let g = color.g();
@@ -125,6 +140,11 @@ impl St7789v2Color for Gray8 {
     #[inline]
     fn encode(self, out: &mut [u8]) {
         out[0] = self.luma();
+    }
+
+    #[inline]
+    fn decode(bytes: &[u8]) -> Self {
+        Gray8::new(bytes[0])
     }
 
     fn fill_buf(color: Self, buf: &mut [u8]) {
