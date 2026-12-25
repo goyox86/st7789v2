@@ -5,6 +5,7 @@ extern crate alloc;
 use embedded_graphics::pixelcolor::{Gray8, Rgb565, Rgb888};
 use embedded_graphics::prelude::*;
 use embedded_graphics::primitives::{PrimitiveStyle, Rectangle};
+use embedded_graphics_readback::ReadbackTarget;
 use st7789v2::commands;
 use st7789v2::{
     ColorMode, ControllerInterface, DisplaySize, Framebuffer, ResetInterface, St7789v2,
@@ -1054,6 +1055,64 @@ fn double_buffered_swap_and_flush() {
     assert!(matches!(&calls[0], Call::CommandWithData(0x2A, _)));
     assert!(matches!(&calls[1], Call::CommandWithData(0x2B, _)));
     assert!(matches!(&calls[2], Call::Pixels(p) if p.len() == 32));
+}
+
+// ---------------------------------------------------------------------------
+// Read-back
+// ---------------------------------------------------------------------------
+
+#[test]
+fn decode_inverts_encode() {
+    let mut buf = [0u8; 3];
+    for c in [
+        Rgb565::RED,
+        Rgb565::new(5, 37, 19),
+        Rgb565::WHITE,
+        Rgb565::BLACK,
+    ] {
+        c.encode(&mut buf[..2]);
+        assert_eq!(Rgb565::decode(&buf[..2]), c);
+    }
+    for c in [Rgb888::new(1, 2, 3), Rgb888::WHITE] {
+        c.encode(&mut buf);
+        assert_eq!(Rgb888::decode(&buf), c);
+    }
+    Gray8::new(77).encode(&mut buf[..1]);
+    assert_eq!(Gray8::decode(&buf[..1]), Gray8::new(77));
+}
+
+#[test]
+fn buffered_reads_back_what_was_drawn() {
+    let (mut display, _log) = buffered_8x6();
+    let area = Rectangle::new(Point::new(2, 1), Size::new(4, 2));
+    display.fill_solid(&area, Rgb565::RED).unwrap();
+    Pixel(Point::new(7, 5), Rgb565::GREEN)
+        .draw(&mut display)
+        .unwrap();
+
+    assert_eq!(display.read_pixel(Point::new(2, 1)), Some(Rgb565::RED));
+    assert_eq!(display.read_pixel(Point::new(7, 5)), Some(Rgb565::GREEN));
+    assert_eq!(display.read_pixel(Point::new(0, 0)), Some(Rgb565::BLACK));
+    assert_eq!(display.read_pixel(Point::new(8, 0)), None);
+
+    let mut out = [Rgb565::BLUE; 4];
+    let n = display.read_area(&Rectangle::new(Point::new(5, 2), Size::new(4, 1)), &mut out);
+    assert_eq!(n, 3);
+    assert_eq!(
+        out,
+        [Rgb565::RED, Rgb565::BLACK, Rgb565::BLACK, Rgb565::BLUE]
+    );
+}
+
+#[test]
+fn double_buffered_reads_back_the_frame_being_drawn() {
+    const FB: usize = 4 * 4 * 2;
+    let mut display = St7789v2::builder(MockInterface::new(), MockReset, DisplaySize::new(4, 4))
+        .double_buffered::<Rgb565>(Framebuffer::heap::<FB>(), Framebuffer::heap::<FB>())
+        .build(ColorMode::Rgb565, &mut NoDelay)
+        .unwrap();
+    display.clear(Rgb565::RED).unwrap();
+    assert_eq!(display.read_pixel(Point::new(3, 3)), Some(Rgb565::RED));
 }
 
 // ---------------------------------------------------------------------------
