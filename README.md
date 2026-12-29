@@ -24,7 +24,7 @@ commercial display modules.
 - Builder pattern with `with_init_commands()` for vendor-specific panel init
   sequences.
 - Static or heap-allocated framebuffer.
-- RGB565, RGB888, and Gray8 color formats.
+- RGB565 (`ColorMode::Rgb565`) and RGB888 (`ColorMode::Rgb666`) color formats.
 - Full ST7789V2 command set from the datasheet (V1.0, Sitronix, 2016/11),
   including Command Table 2 (manufacturer registers).
 
