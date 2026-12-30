@@ -14,7 +14,9 @@ use crate::{ControllerInterface, DriverError, DriverResult, ResetInterface, St77
 
 /// Holds either a static or heap-allocated framebuffer.
 pub enum Framebuffer {
+    /// Borrowed for the rest of the program, such as from a `static`.
     Static(&'static mut [u8]),
+    /// Allocated; see [`heap`](Self::heap).
     Heap(Box<[u8]>),
 }
 
@@ -25,6 +27,7 @@ impl Framebuffer {
         Framebuffer::Heap(alloc::vec![0u8; N].into_boxed_slice())
     }
 
+    /// The bytes, to write to.
     pub fn as_mut_slice(&mut self) -> &mut [u8] {
         match self {
             Framebuffer::Static(arr) => arr,
@@ -32,6 +35,7 @@ impl Framebuffer {
         }
     }
 
+    /// The bytes.
     pub fn as_slice(&self) -> &[u8] {
         match self {
             Framebuffer::Static(arr) => arr,
@@ -39,10 +43,12 @@ impl Framebuffer {
         }
     }
 
+    /// Size in bytes.
     pub fn len(&self) -> usize {
         self.as_slice().len()
     }
 
+    /// Whether it has no bytes at all.
     pub fn is_empty(&self) -> bool {
         self.as_slice().is_empty()
     }
@@ -148,7 +154,7 @@ pub struct Buffered<COLOR: St7789v2Color = embedded_graphics_core::pixelcolor::R
     pub(crate) _color: PhantomData<COLOR>,
 }
 
-/// Double-buffered mode for DMA overlap.
+/// Double-buffered mode: one frame can be sent while the next is drawn.
 ///
 /// Drawing goes to the back buffer; [`swap_buffers()`](St7789v2::swap_buffers)
 /// exchanges front and back, then [`flush_front()`](St7789v2::flush_front)
@@ -304,7 +310,11 @@ where
         self.buffer.dirty.is_clean()
     }
 
-    /// Flush a rectangular sub-region of the framebuffer.
+    /// Flush a rectangular sub-region of the framebuffer, `x_end` and `y_end`
+    /// included.
+    ///
+    /// The dirty region stays as it was, so the next [`flush`](Self::flush) may
+    /// send these pixels again.
     pub fn partial_flush(
         &mut self,
         x_start: u16,
@@ -348,7 +358,7 @@ where
         self.buffer.back_idx ^= 1;
     }
 
-    /// Flush the front buffer to the display.
+    /// Flush the whole front buffer to the display.
     pub fn flush_front(&mut self) -> DriverResult<(), IFACE, RST> {
         self.set_window(0, 0, self.config.width - 1, self.config.height - 1)?;
         self.interface
@@ -356,7 +366,7 @@ where
             .map_err(DriverError::InterfaceError)
     }
 
-    /// Flush the back buffer to the display.
+    /// Flush the whole back buffer to the display, without swapping.
     pub fn flush(&mut self) -> DriverResult<(), IFACE, RST> {
         self.set_window(0, 0, self.config.width - 1, self.config.height - 1)?;
         self.interface
