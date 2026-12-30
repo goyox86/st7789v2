@@ -124,7 +124,7 @@ impl St7789v2Color for Rgb888 {
         if r == g && r == b {
             buf.fill(r);
         } else {
-            for chunk in buf.chunks_exact_mut(3) {
+            for chunk in buf.as_chunks_mut::<3>().0 {
                 chunk[0] = r;
                 chunk[1] = g;
                 chunk[2] = b;
