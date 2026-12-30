@@ -41,11 +41,11 @@ Without the feature the crate provides the core driver (commands, `set_window`,
 ```toml
 # Default — includes embedded-graphics integration
 [dependencies]
-st7789v2 = "0.1"
+st7789v2 = "0.2"
 
 # Without embedded-graphics (raw driver only)
 [dependencies]
-st7789v2 = { version = "0.1", default-features = false }
+st7789v2 = { version = "0.2", default-features = false }
 ```
 
 ## Usage
@@ -228,6 +228,14 @@ The ST7789V2 uses standard 4-line SPI with a DC (data/command) pin:
 ## Datasheet
 
 ST7789V2 Datasheet V1.0, Sitronix Technology Corporation, 2016/11 (319 pages).
+
+## Acknowledgements
+
+This crate is heavily inspired by
+[theembeddedrustacean/sh8601-rs](https://github.com/theembeddedrustacean/sh8601-rs).
+The trait-based architecture (`ControllerInterface`, `ResetInterface`), builder
+pattern, framebuffer design, and `embedded-graphics` integration all follow the
+patterns established in that crate.
 
 ## License
 
