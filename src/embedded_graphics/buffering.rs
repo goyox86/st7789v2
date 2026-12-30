@@ -210,7 +210,7 @@ where
             y_min,
             y_max,
         } = self.buffer.dirty;
-        // Rows that start and end on a word, as memcpy goes a byte at a time
+        // Rows that start and end on a word: memcpy goes a byte at a time
         // otherwise on some targets.
         let unit = match COLOR::BYTES_PER_PIXEL % 4 {
             0 => 1,
