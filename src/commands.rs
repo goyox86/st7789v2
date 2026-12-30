@@ -1,8 +1,10 @@
-// ST7789V2 Command Set
-// Reference: ST7789V2 Datasheet V1.0, Sitronix Technology Corporation, 2016/11
-//
-// Section 9.1 — System Function Command Table 1 (standard MIPI DCS)
-// Section 9.2 — System Function Command Table 2 (manufacturer commands)
+//! ST7789V2 command set.
+//!
+//! Reference: ST7789V2 Datasheet V1.0, Sitronix Technology Corporation, 2016/11.
+//!
+//! Page numbers are the datasheet's. Command Table 1 (standard MIPI DCS) is in
+//! section 9.1 and Command Table 2 (manufacturer commands, from [`RAMCTRL`]) in
+//! 9.2.
 
 // ---------------------------------------------------------------------------
 // Command Table 1 — Standard Commands (Section 9.1, p.158–254)
@@ -11,7 +13,8 @@
 /// No Operation (p.164)
 pub const NOP: u8 = 0x00;
 
-/// Software Reset (p.165) — 5ms delay required after this command
+/// Software Reset (p.165) — wait 5 ms before the next command, or 120 ms before
+/// [`SLPOUT`] if sent in sleep mode
 pub const SWRESET: u8 = 0x01;
 
 /// Read Display ID (p.167) — returns ID1, ID2, ID3
@@ -41,7 +44,8 @@ pub const RDDSDR: u8 = 0x0F;
 /// Sleep In (p.184)
 pub const SLPIN: u8 = 0x10;
 
-/// Sleep Out (p.186) — 120ms delay required after this command
+/// Sleep Out (p.186) — wait 5 ms before the next command, 120 ms before
+/// [`SLPIN`]
 pub const SLPOUT: u8 = 0x11;
 
 /// Partial Display Mode On (p.188)
@@ -59,10 +63,10 @@ pub const INVON: u8 = 0x21;
 /// Gamma Set (p.194) — selects gamma curve
 ///
 /// Parameter: `GC[3:0]` — gamma curve select
-///   0x01 = Gamma curve 1 (G2.2)
-///   0x02 = Gamma curve 2 (G1.8)
-///   0x04 = Gamma curve 3 (G2.5)
-///   0x08 = Gamma curve 4 (G1.0)
+/// - 0x01 = Gamma curve 1 (G2.2)
+/// - 0x02 = Gamma curve 2 (G1.8)
+/// - 0x04 = Gamma curve 3 (G2.5)
+/// - 0x08 = Gamma curve 4 (G1.0)
 pub const GAMSET: u8 = 0x26;
 
 /// Display Off (p.196)
@@ -98,12 +102,12 @@ pub const TEON: u8 = 0x35;
 /// Memory Data Access Control (p.217)
 ///
 /// Parameter bits:
-///   D7: MY  — Row address order
-///   D6: MX  — Column address order
-///   D5: MV  — Row/column exchange
-///   D4: ML  — Vertical refresh order
-///   D3: RGB — RGB/BGR order (0=RGB, 1=BGR)
-///   D2: MH  — Horizontal refresh order
+/// - D7: MY  — Row address order
+/// - D6: MX  — Column address order
+/// - D5: MV  — Row/column exchange
+/// - D4: ML  — Vertical refresh order
+/// - D3: RGB — RGB/BGR order (0=RGB, 1=BGR)
+/// - D2: MH  — Horizontal refresh order
 pub const MADCTL: u8 = 0x36;
 
 /// Vertical Scroll Start Address of RAM (p.220)
@@ -118,10 +122,10 @@ pub const IDMON: u8 = 0x39;
 /// Interface Pixel Format (p.226)
 ///
 /// Parameter bits:
-///   D6–D4: RGB interface color format
-///   D2–D0: MCU/SPI interface pixel format
-///     0x55 = 16-bit/pixel (RGB565)
-///     0x66 = 18-bit/pixel (RGB666)
+/// - D6–D4: RGB interface color format
+/// - D2–D0: MCU/SPI interface pixel format
+///
+/// [`COLMOD_RGB565`] and [`COLMOD_RGB666`] set both fields.
 pub const COLMOD: u8 = 0x3A;
 
 /// Write Memory Continue (p.227)
@@ -145,9 +149,9 @@ pub const RDDISBV: u8 = 0x52;
 /// Write CTRL Display (p.239)
 ///
 /// Parameter bits:
-///   D5: BCTRL — Brightness control block (0=Off, 1=On)
-///   D3: DD    — Display dimming (0=Off, 1=On)
-///   D2: BL    — Backlight control (0=Off, 1=On)
+/// - D5: BCTRL — Brightness control block (0=Off, 1=On)
+/// - D3: DD    — Display dimming (0=Off, 1=On)
+/// - D2: BL    — Backlight control (0=Off, 1=On)
 pub const WRCTRLD: u8 = 0x53;
 
 /// Read CTRL Display (p.241)
@@ -192,7 +196,8 @@ pub const RGBCTRL: u8 = 0xB1;
 
 /// Porch Setting (p.265)
 ///
-/// 5 parameters: `BPA[6:0]`, `FPA[6:0]`, PSEN, `FPB[3:0]`+`BPB[3:0]`, `FPC[3:0]`+`BPC[3:0]`
+/// 5 parameters: `BPA[6:0]`, `FPA[6:0]`, PSEN, `BPB[3:0]` | `FPB[3:0]`,
+/// `BPC[3:0]` | `FPC[3:0]`
 pub const PORCTRL: u8 = 0xB2;
 
 /// Frame Rate Control 1 (p.266) — partial mode / idle colors
@@ -233,7 +238,7 @@ pub const IDSET: u8 = 0xC1;
 
 /// VDV and VRH Command Enable (p.280)
 ///
-/// 1 parameter: CMDEN bit
+/// 2 parameters: the CMDEN bit, then `0xFF`
 pub const VDVVRHEN: u8 = 0xC2;
 
 /// VRH Set (p.281)
@@ -270,7 +275,7 @@ pub const PWMFRSEL: u8 = 0xCC;
 
 /// Power Control 1 (p.293)
 ///
-/// 2 parameters controlling AVDD, AVCL, VDS voltage levels.
+/// 2 parameters: `0xA4`, then `AVDD[1:0]` | `AVCL[1:0]` | `VDS[1:0]`
 pub const PWCTRL1: u8 = 0xD0;
 
 /// Enable VAP/VAN Signal Output (p.295)
@@ -278,7 +283,8 @@ pub const VAPVANEN: u8 = 0xD2;
 
 /// Command 2 Enable (p.296)
 ///
-/// Unlock sequence: write 0x5A, 0x69 to enable command table 2 access.
+/// 4 parameters: `0x5A`, `0x69`, `0x02`, then `0x01` to allow Command Table 2 while
+/// the EXTC pin is low, or `0x00` not to.
 pub const CMD2EN: u8 = 0xDF;
 
 /// Positive Voltage Gamma Control (p.297)
