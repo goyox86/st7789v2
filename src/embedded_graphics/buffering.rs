@@ -175,7 +175,8 @@ impl<COLOR: St7789v2Color> DoubleBuffered<COLOR> {
 
 /// Unbuffered `DrawTarget` — each draw sends pixels directly to the display.
 ///
-/// Zero RAM cost, but every draw call is a hardware transaction.
+/// No framebuffer, but every draw call is a hardware transaction, and area
+/// fills allocate one row of pixels.
 pub struct Unbuffered<COLOR: St7789v2Color = embedded_graphics_core::pixelcolor::Rgb565> {
     pub(crate) _color: PhantomData<COLOR>,
 }

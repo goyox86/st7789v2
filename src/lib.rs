@@ -15,7 +15,7 @@
 //! | Mode | Type | RAM | `DrawTarget` | Flush |
 //! |------|------|-----|-------------|-------|
 //! | Unbuffered (default) | `St7789v2<I, R>` | 0 | No | `send_pixels()` |
-//! | Unbuffered DrawTarget | `St7789v2<I, R, Unbuffered<C>>` | 0 | Yes (fallible) | Each draw -> HW |
+//! | Unbuffered DrawTarget | `St7789v2<I, R, Unbuffered<C>>` | 1 row | Yes (fallible) | Each draw -> HW |
 //! | **Single-buffered** | `St7789v2<I, R, Buffered<C>>` | 1x FB | Yes (infallible) | `flush()` (dirty-aware) |
 //! | **Double-buffered** | `St7789v2<I, R, DoubleBuffered<C>>` | 2x FB | Yes (infallible) | `swap_buffers()` + `flush_front()` |
 //!
