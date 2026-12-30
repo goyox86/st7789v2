@@ -8,9 +8,7 @@ mod buffering;
 mod draw_target;
 mod readback;
 
-pub use buffering::{
-    framebuffer_size, Buffered, DoubleBuffered, Framebuffer, Unbuffered,
-};
+pub use buffering::{Buffered, DoubleBuffered, Framebuffer, Unbuffered, framebuffer_size};
 
 use core::marker::PhantomData;
 
