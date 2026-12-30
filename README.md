@@ -1,7 +1,7 @@
 # st7789v2
 
 A `no_std` driver for the Sitronix ST7789V2 display controller (up to 240x320,
-262K colors), as on the Waveshare ESP32-C6-LCD-1.3 (240x240, SPI).
+262K colors).
 
 ## Features
 
@@ -29,7 +29,7 @@ use embedded_graphics::prelude::*;
 use embedded_graphics::primitives::{Circle, PrimitiveStyle};
 use st7789v2::{ColorMode, DisplaySize, Framebuffer, St7789v2, framebuffer_size};
 
-const SIZE: DisplaySize = DisplaySize::new(240, 240);
+const SIZE: DisplaySize = DisplaySize::new(240, 320);
 const FB_SIZE: usize = framebuffer_size(SIZE, ColorMode::Rgb565);
 
 let mut display = St7789v2::builder(interface, reset, SIZE)
@@ -47,6 +47,9 @@ display.flush()?;
 
 `PANEL_INIT` is a list of `(command, parameters, delay_ms)`. It replaces the
 default sequence, so it must also set COLMOD, leave sleep and turn the display on.
+
+The default sequence turns color inversion on, as IPS panels usually need. If
+yours does not, send `commands::INVOFF` after `build()`.
 
 ### Modes
 
